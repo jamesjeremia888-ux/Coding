@@ -1,0 +1,6 @@
+{
+  "name": "369 Code",
+  "description": "Tesla 369 manifestation method ritual, daily intention journaling (3 morning, 6 afternoon, 9 evening), sacred vortex numerology calculator, and cloud-synced streak tracker.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

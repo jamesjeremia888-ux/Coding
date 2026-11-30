@@ -1,0 +1,193 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User sanctuary preferences and aggregate 369 ritual statistics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the sanctuary."
+        },
+        "strictTypingMode": {
+          "type": "boolean",
+          "description": "Whether the user prefers typing the full affirmation for each repetition."
+        },
+        "totalRepetitions": {
+          "type": "integer",
+          "description": "Cumulative completed 3-6-9 affirmations across all days."
+        },
+        "completedCycles": {
+          "type": "integer",
+          "description": "Cumulative fully completed 18-repetition 3-6-9 days."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "strictTypingMode",
+        "totalRepetitions",
+        "completedCycles",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Intention": {
+      "title": "Intention",
+      "description": "A manifestation intention practiced using the Tesla 369 method.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "The positive affirmation statement."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["ABUNDANCE", "CLARITY", "LOVE", "HEALTH", "PURPOSE", "CUSTOM"],
+          "description": "Intention resonance domain."
+        },
+        "digitalRoot": {
+          "type": "integer",
+          "description": "Pythagorean digital root (1-9) computed from the intention text."
+        },
+        "activeFlag": {
+          "type": "boolean",
+          "description": "Whether this intention is currently focused on the Today ritual screen."
+        },
+        "archivedFlag": {
+          "type": "boolean",
+          "description": "Whether this intention is archived."
+        },
+        "targetDays": {
+          "type": "integer",
+          "description": "Target cycle length in days (e.g. 21, 33, 45)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "category",
+        "digitalRoot",
+        "activeFlag",
+        "archivedFlag",
+        "targetDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RitualLog": {
+      "title": "RitualLog",
+      "description": "Daily 3 morning, 6 afternoon, 9 evening repetition progress for an intention.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "intentionId": {
+          "type": "string",
+          "description": "Parent Intention document ID."
+        },
+        "intentionTitle": {
+          "type": "string",
+          "description": "Snapshot of the intention affirmation text."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Local calendar date key in yyyy-MM-dd format."
+        },
+        "morningCount": {
+          "type": "integer",
+          "description": "Completed morning repetitions (0-3)."
+        },
+        "afternoonCount": {
+          "type": "integer",
+          "description": "Completed afternoon repetitions (0-6)."
+        },
+        "eveningCount": {
+          "type": "integer",
+          "description": "Completed evening repetitions (0-9)."
+        },
+        "reflectionNote": {
+          "type": "string",
+          "description": "Optional evening synchronicity or gratitude note."
+        },
+        "completedFlag": {
+          "type": "boolean",
+          "description": "True when morningCount == 3, afternoonCount == 6, and eveningCount == 9."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "intentionId",
+        "intentionTitle",
+        "dateKey",
+        "morningCount",
+        "afternoonCount",
+        "eveningCount",
+        "reflectionNote",
+        "completedFlag",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "User sanctuary profile and aggregate stats."
+    },
+    "/users/{userId}/intentions/{intentionId}": {
+      "schema": {
+        "$ref": "#/entities/Intention"
+      },
+      "description": "Manifestation intentions owned by the user."
+    },
+    "/users/{userId}/ritual_logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/RitualLog"
+      },
+      "description": "Daily 3-6-9 repetition logs owned by the user."
+    }
+  }
+}

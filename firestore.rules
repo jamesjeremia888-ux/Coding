@@ -1,0 +1,170 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             data.strictTypingMode is bool &&
+             data.totalRepetitions is int &&
+             data.totalRepetitions >= 0 &&
+             data.totalRepetitions <= 1000000 &&
+             data.completedCycles is int &&
+             data.completedCycles >= 0 &&
+             data.completedCycles <= 100000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidIntention(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 180 &&
+             data.category in ['ABUNDANCE', 'CLARITY', 'LOVE', 'HEALTH', 'PURPOSE', 'CUSTOM'] &&
+             data.digitalRoot is int &&
+             data.digitalRoot >= 1 &&
+             data.digitalRoot <= 9 &&
+             data.activeFlag is bool &&
+             data.archivedFlag is bool &&
+             data.targetDays is int &&
+             data.targetDays >= 1 &&
+             data.targetDays <= 369 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidRitualLog(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.intentionId is string &&
+             isValidId(data.intentionId) &&
+             data.intentionTitle is string &&
+             data.intentionTitle.size() >= 1 &&
+             data.intentionTitle.size() <= 180 &&
+             data.dateKey is string &&
+             data.dateKey.size() == 10 &&
+             data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.morningCount is int &&
+             data.morningCount >= 0 &&
+             data.morningCount <= 3 &&
+             data.afternoonCount is int &&
+             data.afternoonCount >= 0 &&
+             data.afternoonCount <= 6 &&
+             data.eveningCount is int &&
+             data.eveningCount >= 0 &&
+             data.eveningCount <= 9 &&
+             data.reflectionNote is string &&
+             data.reflectionNote.size() <= 500 &&
+             data.completedFlag is bool &&
+             data.completedFlag == (data.morningCount == 3 && data.afternoonCount == 6 && data.eveningCount == 9) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'strictTypingMode', 'totalRepetitions', 'completedCycles', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'strictTypingMode', 'totalRepetitions', 'completedCycles', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'strictTypingMode', 'totalRepetitions', 'completedCycles', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /intentions/{intentionId} {
+        allow get: if isOwner(userId) && isValidId(intentionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(intentionId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'digitalRoot', 'activeFlag', 'archivedFlag', 'targetDays', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'digitalRoot', 'activeFlag', 'archivedFlag', 'targetDays', 'createdAt', 'updatedAt']) &&
+                         isValidIntention(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(intentionId) &&
+                         isValidIntention(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'digitalRoot', 'targetDays', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['activeFlag', 'archivedFlag', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(intentionId);
+      }
+
+      match /ritual_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'intentionId', 'intentionTitle', 'dateKey', 'morningCount', 'afternoonCount', 'eveningCount', 'reflectionNote', 'completedFlag', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'intentionId', 'intentionTitle', 'dateKey', 'morningCount', 'afternoonCount', 'eveningCount', 'reflectionNote', 'completedFlag', 'createdAt', 'updatedAt']) &&
+                         isValidRitualLog(incoming(), userId) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/intentions/$(incoming().intentionId));
+
+        allow update: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         isValidRitualLog(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().intentionId == existing().intentionId &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['morningCount', 'afternoonCount', 'eveningCount', 'completedFlag', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['reflectionNote', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['intentionTitle', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}

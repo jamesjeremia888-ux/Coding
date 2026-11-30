@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">369 Code</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="auth_headline">369 CODE</string>
+    <string name="auth_subtitle">Nikola Tesla\'s Sacred Intention Ritual</string>
+    <string name="auth_description">Align your daily focus across three morning affirmations, six afternoon resonances, and nine evening integrations—synced securely to your private sanctuary.</string>
+    <string name="nav_ritual">Ritual</string>
+    <string name="nav_vortex">Vortex</string>
+    <string name="nav_archive">Archive</string>
+    <string name="empty_intentions_title">Begin Your First 369 Cycle</string>
+    <string name="empty_intentions_body">Anchor a present-tense intention to unlock your daily 3 morning, 6 afternoon, and 9 evening alignment ritual.</string>
+    <string name="create_intention_cta">Create Intention</string>
+    <string name="strict_typing_label">Strict Typing Mode</string>
+    <string name="strict_typing_desc">Require typing your affirmation word-for-word to seal each repetition.</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="cd_sanctuary_crest">Sacred 369 enneagram crest</string>
+    <string name="cd_vortex_hero">Cosmic 369 torus energy banner</string>
+</resources>
